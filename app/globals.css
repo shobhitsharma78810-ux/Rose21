@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-white font-body text-ink antialiased; }
+  h1, h2, h3 { @apply font-display; }
+  :focus-visible { outline: 2px solid #B3123F; outline-offset: 2px; }
+  input, select, textarea { @apply w-full border border-blush bg-white px-3 py-2.5 text-base; border-radius: 4px; }
+  label { @apply block text-sm font-medium mb-1; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center bg-bloom px-5 py-2.5 font-medium text-white transition-colors hover:bg-ink disabled:opacity-50; border-radius: 4px; }
+  .btn-quiet { @apply inline-flex items-center justify-center border border-blush px-4 py-2 text-sm font-medium hover:bg-petal; border-radius: 4px; }
+  .note-error { @apply border-l-4 border-bloom bg-petal px-3 py-2 text-sm; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
