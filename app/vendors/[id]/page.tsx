@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { CATEGORIES, DELIVERY_LABEL, type Product, type Vendor } from '@/lib/types';
+import { CATEGORIES, DELIVERY_LABEL, inr, type Product, type Vendor } from '@/lib/types';
+import ShopOrder from '@/components/ShopOrder';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +19,7 @@ export default async function VendorPage({
   let q = supabase.from('products').select('*').eq('vendor_id', id).eq('is_active', true).gt('stock', 0).order('created_at', { ascending: false });
   if (cat) q = q.eq('category', cat);
   const { data } = await q;
-  const products = (data ?? []) as Product[];
+  const products = ((data ?? []) as Product[]).filter(p=>!p.approval_status||p.approval_status==='approved');
 
   return (
     <div className="py-8">
@@ -46,7 +47,7 @@ export default async function VendorPage({
               </div>
               <div className="p-3">
                 <p className="font-medium leading-tight">{p.name}</p>
-                <p className="mt-1 font-semibold text-bloom">₹{p.price}</p>
+                <p className="mt-1 font-semibold text-bloom">{inr(p.price)}{p.mrp&&p.mrp>p.price?` `:""}{p.mrp&&p.mrp>p.price&&<s className="text-sm text-ink/50">{inr(p.mrp)}</s>}</p>{p.same_day&&<p className="text-xs">Same-day delivery</p>}<ShopOrder vendor={v} product={p}/>
                 {p.stock <= 5 && <p className="text-xs text-ink/60">Only {p.stock} left</p>}
               </div>
             </li>

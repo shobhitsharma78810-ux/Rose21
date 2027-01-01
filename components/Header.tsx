@@ -23,8 +23,9 @@ export default async function Header() {
           <Link href="/#occasions">Occasions</Link>
           <Link href="/#florists">Florists</Link>
           {isAdmin && <Link href="/admin" className="btn-quiet">Admin</Link>}
-          {user && hasShop && <Link href="/vendor/dashboard" className="btn-quiet">My shop</Link>}
-          {user && !hasShop && <Link href="/vendor/register" className="btn-quiet">Sell roses</Link>}
+          {user && hasShop && <Link href="/vendor/dashboard" className="btn-quiet">Seller Hub</Link>}
+          {!user && <Link href="/vendor/register" className="btn-quiet">Seller Hub</Link>}
+          {user && !hasShop && <Link href="/vendor/register" className="btn-quiet">Seller Hub</Link>}
           {user ? (
             <form action="/auth/signout" method="post">
               <button className="btn-quiet" type="submit">Sign out</button>
