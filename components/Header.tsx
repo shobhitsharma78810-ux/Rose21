@@ -15,9 +15,9 @@ export default async function Header() {
   }
 
   return (
-    <header className="border-b border-blush">
+    <header className="sticky top-0 z-20 border-b border-blush bg-white/85 shadow-sm backdrop-blur">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <Link href="/" className="font-display text-2xl font-semibold text-bloom">Rose21</Link>
+        <Link href="/" className="font-display text-2xl font-semibold text-bloom">🌹 Rose21 <span className="ml-1 rounded-full bg-gradient-to-r from-yellow-200 to-amber-400 px-2 py-0.5 align-middle text-[11px] font-bold text-amber-900">Happy New Year</span></Link>
         <nav className="flex flex-wrap items-center gap-2 text-sm">
           {isAdmin && <Link href="/admin" className="btn-quiet">Admin</Link>}
           {user && hasShop && <Link href="/vendor/dashboard" className="btn-quiet">My shop</Link>}

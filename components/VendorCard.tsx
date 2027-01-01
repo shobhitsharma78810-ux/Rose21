@@ -4,8 +4,8 @@ import { DELIVERY_LABEL } from '@/lib/types';
 
 export default function VendorCard({ vendor }: { vendor: Vendor }) {
   return (
-    <Link href={`/vendors/${vendor.id}`} className="group block border border-blush hover:border-bloom" style={{ borderRadius: 4 }}>
-      <div className="aspect-[4/3] bg-petal">
+    <Link href={`/vendors/${vendor.id}`} className="card-3d group block">
+      <div className="aspect-[4/3] bg-gradient-to-br from-petal via-pink-100 to-rose-200">
         {vendor.photo_url && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={vendor.photo_url} alt={vendor.shop_name} className="h-full w-full object-cover" />
