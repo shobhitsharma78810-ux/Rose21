@@ -1,22 +1,25 @@
 import type { Metadata } from 'next';
-import { Fraunces, Figtree } from 'next/font/google';
+import { Cormorant_Garamond, Manrope } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
-
-const display = Fraunces({ subsets: ['latin'], variable: '--font-display', axes: ['opsz'] });
-const body = Figtree({ subsets: ['latin'], variable: '--font-body' });
-
+const display = Cormorant_Garamond({ subsets: ['latin'], variable: '--font-display', weight: ['500','600','700'] });
+const body = Manrope({ subsets: ['latin'], variable: '--font-body' });
 export const metadata: Metadata = {
-  title: 'Rose21: roses from shops near you',
-  description: 'Order fresh roses, bouquets and garlands from local rose sellers.',
+  title: 'ROSE21 — Luxury Flowers, Delivered with Love',
+  description: 'Every Rose Tells a Story. Luxury bouquets from local florists, delivered same-day in Aligarh.',
 };
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
         <Header />
-        <main className="mx-auto w-full max-w-5xl px-4 pb-20">{children}</main>
+        <main>{children}</main>
+        <footer className="lux-footer">
+          <p className="footer-brand">ROSE21</p>
+          <p>Every Rose Tells a Story.</p>
+          <nav><a href="/#bouquets">Bouquets</a><a href="/#occasions">Occasions</a><a href="/#delivery">Delivery</a><a href="/#florists">Florists</a><a href="/vendor/register">Sell with ROSE21</a></nav>
+          <p className="fine">Luxury Flowers, Delivered with Love · Aligarh, India · WhatsApp +91 78190 37692</p>
+        </footer>
       </body>
     </html>
   );
