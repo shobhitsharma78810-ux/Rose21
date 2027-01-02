@@ -40,7 +40,7 @@ export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: stri
           gsap.fromTo(el, { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out',
             scrollTrigger: { trigger: el, start: 'top 88%' } });
         });
-        gsap.to('.hero-copy', { yPercent: -12, opacity: 0.25, ease: 'none',
+        if (window.matchMedia('(min-width: 821px) and (prefers-reduced-motion: no-preference)').matches) gsap.to('.hero-copy', { yPercent: -12, opacity: 0.25, ease: 'none',
           scrollTrigger: { trigger: '.lux-hero', start: 'top top', end: 'bottom top', scrub: true } });
       }, root);
     })();
@@ -57,6 +57,7 @@ export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: stri
     window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
   };
   const tilt = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     const el = e.currentTarget, r = el.getBoundingClientRect();
     el.style.transform = `perspective(900px) rotateX(${((e.clientY - r.top) / r.height - 0.5) * -8}deg) rotateY(${((e.clientX - r.left) / r.width - 0.5) * 8}deg) translateY(-6px)`;
   };
@@ -222,16 +223,16 @@ export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: stri
         <div className="drawer-wrap" role="dialog" aria-label="Shopping cart">
           <button className="drawer-bg" aria-label="Close cart" onClick={() => setOpen(false)} />
           <aside className="drawer">
-            <div className="drawer-head"><h2>Your cart</h2><button onClick={() => setOpen(false)} aria-label="Close">✕</button></div>
+            <div className="drawer-head"><h2>Your cart</h2><button className="drawer-close" onClick={() => setOpen(false)} aria-label="Close cart">✕</button></div>
             {cart.length === 0 ? <p>Your cart is empty — add a bouquet to begin.</p> : (
               <>
                 {cart.map((i) => (
                   <div key={i.id} className="cart-line">
                     <div><strong>{i.name}</strong>{i.meta && <small>{i.meta}</small>}<span>₹{i.price * i.qty}</span></div>
                     <div className="qty">
-                      <button onClick={() => writeCart(cart.map((x) => x.id === i.id ? { ...x, qty: x.qty - 1 } : x).filter((x) => x.qty > 0))}>−</button>
+                      <button aria-label={`Decrease quantity of ${i.name}`} onClick={() => writeCart(cart.map((x) => x.id === i.id ? { ...x, qty: x.qty - 1 } : x).filter((x) => x.qty > 0))}>−</button>
                       <span>{i.qty}</span>
-                      <button onClick={() => writeCart(cart.map((x) => x.id === i.id ? { ...x, qty: x.qty + 1 } : x))}>+</button>
+                      <button aria-label={`Increase quantity of ${i.name}`} onClick={() => writeCart(cart.map((x) => x.id === i.id ? { ...x, qty: x.qty + 1 } : x))}>+</button>
                     </div>
                   </div>
                 ))}

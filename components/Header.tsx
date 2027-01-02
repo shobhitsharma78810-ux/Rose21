@@ -19,9 +19,9 @@ export default async function Header() {
       <div className="lux-header-in">
         <Link href="/" className="brand">ROSE<span>21</span><small>Every Rose Tells a Story</small></Link>
         <nav className="lux-nav">
-          <Link href="/#bouquets">Bouquets</Link>
-          <Link href="/#occasions">Occasions</Link>
-          <Link href="/#florists">Florists</Link>
+          <Link href="/#bouquets" className="nav-link">Bouquets</Link>
+          <Link href="/#occasions" className="nav-link">Occasions</Link>
+          <Link href="/#florists" className="nav-link">Florists</Link>
           {isAdmin && <Link href="/admin" className="btn-quiet">Admin</Link>}
           {user && hasShop && <Link href="/vendor/dashboard" className="btn-quiet">Seller Hub</Link>}
           {!user && <Link href="/vendor/register" className="btn-quiet">Seller Hub</Link>}

@@ -19,6 +19,7 @@ export default function ProductDetail({ b }: { b: Bouquet }) {
   const price = Math.round(b.price * SIZES[size].mult);
   const meta = `${SIZES[size].label}, ${colour}${date ? `, ${date}` : ''}, ${time}${message ? `, card: “${message}”` : ''}`;
   const rotate = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
     const el = imgRef.current; if (!el) return;
     const r = el.getBoundingClientRect();
     el.style.transform = `perspective(1000px) rotateY(${((e.clientX - r.left) / r.width - 0.5) * 22}deg) rotateX(${((e.clientY - r.top) / r.height - 0.5) * -14}deg) scale(1.03)`;

@@ -1,9 +1,10 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Cormorant_Garamond, Manrope } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
 const display = Cormorant_Garamond({ subsets: ['latin'], variable: '--font-display', weight: ['500','600','700'] });
 const body = Manrope({ subsets: ['latin'], variable: '--font-body' });
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#3d0716' };
 export const metadata: Metadata = {
   title: 'ROSE21 — Luxury Flowers, Delivered with Love',
   description: 'Every Rose Tells a Story. Luxury bouquets from local florists, delivered same-day in Aligarh.',
