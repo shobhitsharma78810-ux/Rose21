@@ -84,7 +84,7 @@ export default function ProductDetail({ b }: { b: Bouquet }) {
             }}>Order on WhatsApp</button>
           </div>
           {added && <p className="fine">✓ Added — open the cart on the home page to checkout, or order directly on WhatsApp.</p>}
-          <p className="fine">Secure checkout on WhatsApp · pay by UPI after florist confirmation · delivery charge confirmed by distance.</p>
+          <p className="fine">Secure checkout on WhatsApp · pay by UPI after florist confirmation.</p>
         </div>
       </div>
     </div>

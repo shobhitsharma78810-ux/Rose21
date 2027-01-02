@@ -9,17 +9,11 @@ import CardMessageField, { LetterPreview } from './CardMessageField';
 
 const RoseCanvas = dynamic(() => import('./RoseCanvas'), { ssr: false });
 
-const BANDS = [
-  { label: '0–3 km', fee: 49 }, { label: '3–5 km', fee: 69 },
-  { label: '5–8 km', fee: 89 }, { label: 'Above 8 km', fee: 0 },
-];
-
 export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: string }) {
   const [occasion, setOccasion] = useState('All');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [open, setOpen] = useState(false);
   const [pin, setPin] = useState('');
-  const [band, setBand] = useState(0);
   const [slot, setSlot] = useState('Same-day');
   const [checked, setChecked] = useState<null | boolean>(null);
   const [cardOpen, setCardOpen] = useState(false);
@@ -57,13 +51,12 @@ export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: stri
   const products = useMemo(() => occasion === 'All' ? BOUQUETS : BOUQUETS.filter((b) => b.occasion.includes(occasion)), [occasion]);
   const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const count = cart.reduce((s, i) => s + i.qty, 0);
-  const fee = BANDS[band].fee;
   const checkout = () => {
     const missing = cart.find((i) => i.id.startsWith('addon-card') && !i.cardMessage?.trim());
     if (missing) { setCheckoutError('Please write what you want on the personalised message card before checkout.'); return; }
     setCheckoutError('');
     const lines = cart.map((i) => `• ${i.name}${i.meta ? ` (${i.meta})` : ''} x${i.qty}${i.id.startsWith('addon-') ? ' — add-on, price to be confirmed' : ` — ₹${i.price * i.qty}`}${i.cardMessage ? `\n  ✍️ Handwritten card message: "${i.cardMessage}"` : ''}`);
-    const msg = `Hello ROSE21! I would like to order:\n${lines.join('\n')}\nDelivery: ${slot}, pincode ${pin || '—'}, est. charge ${fee ? `₹${fee}` : 'custom quotation'}\nTotal (before delivery & add-ons): ₹${total}`;
+    const msg = `Hello ROSE21! I would like to order:\n${lines.join('\n')}\nDelivery: ${slot}, pincode ${pin || '—'}\nTotal (before add-ons): ₹${total}`;
     window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
   };
   const tilt = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -151,11 +144,6 @@ export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: stri
         <div className="delivery-box">
           <div>
             <label>Delivery pincode<input value={pin} onChange={(e) => { setPin(e.target.value.replace(/\D/g, '').slice(0, 6)); setChecked(null); }} placeholder="e.g. 202001" inputMode="numeric" /></label>
-            <label>Distance from florist
-              <select value={band} onChange={(e) => setBand(Number(e.target.value))}>
-                {BANDS.map((b, i) => <option key={b.label} value={i}>{b.label}{b.fee ? ` — ₹${b.fee}` : ' — custom quotation'}</option>)}
-              </select>
-            </label>
             <label>Delivery slot
               <select value={slot} onChange={(e) => setSlot(e.target.value)}>
                 <option>Same-day</option><option>Scheduled (choose date at checkout)</option>
@@ -164,8 +152,8 @@ export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: stri
             <button className="btn" onClick={() => setChecked(SERVICEABLE_PINCODES.includes(pin))}>Check availability</button>
           </div>
           <div className="delivery-result" aria-live="polite">
-            {checked === null && <p>Enter your pincode to see availability, estimated time and charges. Charges are indicative — final confirmation happens with your florist on WhatsApp.</p>}
-            {checked && <><h3>✓ We deliver to {pin}</h3><p>{slot} delivery available · estimated 60–120 minutes for same-day orders placed before 6 pm.</p><p className="price">{fee ? `Delivery charge ₹${fee}` : 'Custom quotation for this distance'}</p></>}
+            {checked === null && <p>Enter your pincode to see availability and estimated time.</p>}
+            {checked && <><h3>✓ We deliver to {pin}</h3><p>{slot} delivery available · estimated 60–120 minutes for same-day orders placed before 6 pm.</p></>}
             {checked === false && <><h3>Not in our live zones yet</h3><p>We currently deliver in Aligarh (202001–202002). Message us on WhatsApp — we may still arrange it.</p><a className="btn btn-small" href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noreferrer">Ask on WhatsApp</a></>}
           </div>
         </div>
@@ -258,7 +246,7 @@ export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: stri
         <div className="promise-grid">
           {[['Hand-arranged', 'Every bouquet made fresh by a local florist, never warehoused.'],
             ['Same-day in Aligarh', 'Order before 6 pm and roses reach the same evening.'],
-            ['Honest pricing', 'Clear prices, indicative delivery charges, confirmed on WhatsApp.']].map(([t, d]) => (
+            ['Honest pricing', 'Clear prices, confirmed on WhatsApp before payment.']].map(([t, d]) => (
             <div key={t}><h3>{t}</h3><p>{d}</p></div>
           ))}
         </div>
@@ -289,7 +277,7 @@ export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: stri
                     </div>
                   </div>
                 ))}
-                <p className="cart-total">Subtotal ₹{total} <small>+ delivery {fee ? `₹${fee}` : '(custom quotation)'} · add-on price to be confirmed</small></p>
+                <p className="cart-total">Subtotal ₹{total} <small>· add-on price to be confirmed before payment</small></p>
                 {checkoutError && <p className="card-error" role="alert">{checkoutError}</p>}
                 <button className="btn btn-gold w-full" onClick={checkout}>Checkout on WhatsApp</button>
                 <p className="fine">Secure checkout: order confirmed with the florist on WhatsApp, pay by UPI.</p>

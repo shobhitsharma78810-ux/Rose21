@@ -32,7 +32,7 @@ export default async function Admin() {
     <aside className="dash-side"><p className="eyebrow dark">ROSE21 Admin</p><h1>Marketplace control</h1>
       <nav><a href="#sellers">Sellers</a><a href="#products">Product approvals</a><a href="#orders">Orders & delivery</a>
       <a href="#complaints">Complaints & reviews</a></nav>
-      <p className="fine">Delivery charges: 0–3km ₹49 · 3–5km ₹69 · 5–8km ₹89 · above custom.</p></aside>
+      </aside>
     <div className="dash-main">
       <div className="stat-grid">{stats.map(([k,val])=>
         <div className="stat-card" key={k}><span>{k}</span><strong>{val}</strong></div>)}</div>

@@ -33,8 +33,8 @@ export default function ShopOrder({ vendor, product }: { vendor: Vendor; product
     const commission = Math.round(subtotal * Number(vendor.commission_pct) / 100);
     const base: any = { customer_id: user.id, vendor_id: vendor.id, status: 'placed',
       delivery_type: vendor.delivery_mode === 'self' ? 'self' : 'platform',
-      delivery_address: String(f.get('address')), delivery_fee: vendor.delivery_fee,
-      subtotal, total: subtotal + Number(vendor.delivery_fee), commission_amount: commission, payment: 'cod' };
+      delivery_address: String(f.get('address')), delivery_fee: 0,
+      subtotal, total: subtotal, commission_amount: commission, payment: 'cod' };
     const noteText = [wantCard ? `Personalised message card: "${cardMessage.trim()}"` : '',
       ...addons.map((a) => `${a.name}${a.meta ? ` (${a.meta})` : ''} — add-on, price to be confirmed`),
       String(f.get('notes') || '')].filter(Boolean).join(' | ') || null;
@@ -79,7 +79,7 @@ export default function ShopOrder({ vendor, product }: { vendor: Vendor; product
       <AddonPicker idPrefix={`shop-addon-${product.id}`} picked={picked} setPicked={setPicked}
         wrapStyle={wrapStyle} setWrapStyle={setWrapStyle} />
       <label>Other notes (optional)</label><input name="notes" />
-      <button className="btn w-full" disabled={busy}>{busy ? 'Placing…' : `Place order · ${inr(product.price)} + delivery ${inr(vendor.delivery_fee)}`}</button>
+      <button className="btn w-full" disabled={busy}>{busy ? 'Placing…' : `Place order · ${inr(product.price)}`}</button>
     </form>}
     {msg && <p className="mt-2 text-sm">{msg}</p>}
   </div>;

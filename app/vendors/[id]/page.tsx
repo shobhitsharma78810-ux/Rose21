@@ -25,7 +25,7 @@ export default async function VendorPage({
     <div className="py-8">
       <h1 className="text-3xl font-semibold sm:text-4xl">{v.shop_name}</h1>
       <p className="mt-1 text-ink/70">{v.address}, {v.city}</p>
-      <p className="mt-1 text-sm text-ink/70">{DELIVERY_LABEL[v.delivery_mode]}{v.delivery_fee > 0 && ` · delivery ₹${v.delivery_fee}`}</p>
+      <p className="mt-1 text-sm text-ink/70">{DELIVERY_LABEL[v.delivery_mode]}</p>
       {!v.is_open && <p className="mt-3 border-l-4 border-bloom bg-petal px-3 py-2 text-sm">This shop is closed right now. Check back later.</p>}
 
       <nav className="mt-6 flex flex-wrap gap-2" aria-label="Product categories">
