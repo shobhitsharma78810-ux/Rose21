@@ -15,11 +15,12 @@ export const BOUQUETS: Bouquet[] = [
 ];
 export const OCCASIONS = ['Birthday','Anniversary','Love & Romance','Apology','Congratulations','Surprise Gifts'];
 export const ADDONS = [
-  { id:'card', name:'Personalised message card', price:49 },
-  { id:'letter', name:'Handwritten letter', price:149 },
-  { id:'chocolates', name:'Chocolates', price:299 },
-  { id:'teddy', name:'Teddy bear', price:399 },
-  { id:'wrap', name:'Custom luxury wrapping', price:99 },
+  { id:'card', name:'Personalised message card' },
+  { id:'letter', name:'Handwritten letter' },
+  { id:'chocolates', name:'Chocolates' },
+  { id:'teddy', name:'Teddy bear' },
+  { id:'wrap', name:'Custom luxury wrapping' },
 ];
+export const WRAP_STYLES = ['Burgundy Silk','Champagne Gold','Ivory Pearl','Blush Pink'];
 export const WHATSAPP = '917819037692';
 export const SERVICEABLE_PINCODES = ['202001','202002'];

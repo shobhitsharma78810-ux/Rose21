@@ -1,7 +1,7 @@
 export type CartItem = { id: string; name: string; price: number; qty: number; meta?: string; cardMessage?: string };
 const KEY = 'rose21-cart';
 export function readCart(): CartItem[] {
-  try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; }
+  try { const items = JSON.parse(localStorage.getItem(KEY) || '[]') as CartItem[]; return items.map((i) => i.id.startsWith('addon-') ? { ...i, price: 0 } : i); } catch { return []; }
 }
 export function writeCart(items: CartItem[]) {
   localStorage.setItem(KEY, JSON.stringify(items));

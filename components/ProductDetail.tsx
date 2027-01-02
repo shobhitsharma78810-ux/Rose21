@@ -5,6 +5,7 @@ import type { Bouquet } from '@/lib/catalog';
 import { WHATSAPP } from '@/lib/catalog';
 import { addToCart } from '@/lib/cart';
 import CardMessageField from './CardMessageField';
+import AddonPicker, { selectedAddons, WRAP_STYLES } from './AddonPicker';
 
 const SIZES = [{ label: 'Classic', mult: 1 }, { label: 'Grand (+50%)', mult: 1.5 }, { label: 'Petite (−25%)', mult: 0.75 }];
 const COLOURS = ['Crimson red', 'Blush pink', 'Ivory white', 'Burgundy'];
@@ -15,13 +16,15 @@ export default function ProductDetail({ b }: { b: Bouquet }) {
   const [message, setMessage] = useState('');
   const [wantCard, setWantCard] = useState(false);
   const [cardError, setCardError] = useState('');
+  const [picked, setPicked] = useState<Record<string, boolean>>({});
+  const [wrapStyle, setWrapStyle] = useState(WRAP_STYLES[0]);
   const [date, setDate] = useState('');
   const [time, setTime] = useState('Same-day evening');
   const [added, setAdded] = useState(false);
   const imgRef = useRef<HTMLDivElement>(null);
   const price = Math.round(b.price * SIZES[size].mult);
   const meta = `${SIZES[size].label}, ${colour}${date ? `, ${date}` : ''}, ${time}`;
-  const total = price + (wantCard ? 49 : 0);
+  const addons = selectedAddons(picked, wrapStyle);
   const validCard = () => {
     if (wantCard && !message.trim()) {
       setCardError('Please write what you want on this card.');
@@ -55,9 +58,11 @@ export default function ProductDetail({ b }: { b: Bouquet }) {
           <label>Rose colour<select value={colour} onChange={(e) => setColour(e.target.value)}>{COLOURS.map((c) => <option key={c}>{c}</option>)}</select></label>
           <label className="check-row"><input type="checkbox" checked={wantCard}
             onChange={(e) => { setWantCard(e.target.checked); setCardError(''); }} />
-            Add Personalised message card · +₹49</label>
+            Add Personalised message card</label>
           {wantCard && <CardMessageField id="product-card-message" value={message} error={cardError}
             onChange={(v) => { setMessage(v); if (v.trim()) setCardError(''); }} />}
+          <AddonPicker idPrefix="product-addon" picked={picked} setPicked={setPicked}
+            wrapStyle={wrapStyle} setWrapStyle={setWrapStyle} />
           <div className="two-col">
             <label>Delivery date<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
             <label>Time<select value={time} onChange={(e) => setTime(e.target.value)}><option>Same-day evening</option><option>Morning 9–12</option><option>Afternoon 12–4</option><option>Evening 4–8</option></select></label>
@@ -66,13 +71,15 @@ export default function ProductDetail({ b }: { b: Bouquet }) {
             <button className="btn btn-gold" onClick={() => {
               if (!validCard()) return;
               addToCart({ id: `${b.slug}-${size}-${colour}`, name: b.name, price, meta });
-              if (wantCard) addToCart({ id: 'addon-card', name: 'Personalised message card', price: 49, cardMessage: message.trim() });
+              if (wantCard) addToCart({ id: 'addon-card', name: 'Personalised message card', price: 0, meta: 'Price to be confirmed', cardMessage: message.trim() });
+              addons.forEach((a) => addToCart({ ...a, price: 0 }));
               setAdded(true);
-            }}>Add to cart{wantCard ? ` · ₹${total}` : ''}</button>
+            }}>Add to cart</button>
             <button type="button" className="btn" onClick={() => {
               if (!validCard()) return;
               const text = `Hello ROSE21! I want ${b.name} (${meta}) — ₹${price}` +
-                (wantCard ? `\n• Personalised message card — ₹49\n  ✍️ Handwritten card message: "${message.trim()}"\nTotal: ₹${total}` : '');
+                (wantCard ? `\n• Personalised message card — add-on, price to be confirmed\n  ✍️ Handwritten card message: "${message.trim()}"` : '') +
+                addons.map((a) => `\n• ${a.name}${a.meta ? ` (${a.meta})` : ''} — add-on, price to be confirmed`).join('');
               window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank');
             }}>Order on WhatsApp</button>
           </div>

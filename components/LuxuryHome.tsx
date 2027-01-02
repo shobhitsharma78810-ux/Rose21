@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { BOUQUETS, OCCASIONS, ADDONS, WHATSAPP, SERVICEABLE_PINCODES } from '@/lib/catalog';
+import { BOUQUETS, OCCASIONS, ADDONS, WHATSAPP, SERVICEABLE_PINCODES, WRAP_STYLES } from '@/lib/catalog';
 import { readCart, writeCart, addToCart, type CartItem } from '@/lib/cart';
 import type { Vendor } from '@/lib/types';
 import CardMessageField, { LetterPreview } from './CardMessageField';
@@ -26,6 +26,8 @@ export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: stri
   const [cardMessage, setCardMessage] = useState('');
   const [cardError, setCardError] = useState('');
   const [checkoutError, setCheckoutError] = useState('');
+  const [wrapOpen, setWrapOpen] = useState(false);
+  const [wrapStyle, setWrapStyle] = useState(WRAP_STYLES[0]);
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -60,8 +62,8 @@ export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: stri
     const missing = cart.find((i) => i.id.startsWith('addon-card') && !i.cardMessage?.trim());
     if (missing) { setCheckoutError('Please write what you want on the personalised message card before checkout.'); return; }
     setCheckoutError('');
-    const lines = cart.map((i) => `• ${i.name}${i.meta ? ` (${i.meta})` : ''} x${i.qty} — ₹${i.price * i.qty}${i.cardMessage ? `\n  ✍️ Handwritten card message: "${i.cardMessage}"` : ''}`);
-    const msg = `Hello ROSE21! I would like to order:\n${lines.join('\n')}\nDelivery: ${slot}, pincode ${pin || '—'}, est. charge ${fee ? `₹${fee}` : 'custom quotation'}\nTotal (before delivery): ₹${total}`;
+    const lines = cart.map((i) => `• ${i.name}${i.meta ? ` (${i.meta})` : ''} x${i.qty}${i.id.startsWith('addon-') ? ' — add-on, price to be confirmed' : ` — ₹${i.price * i.qty}`}${i.cardMessage ? `\n  ✍️ Handwritten card message: "${i.cardMessage}"` : ''}`);
+    const msg = `Hello ROSE21! I would like to order:\n${lines.join('\n')}\nDelivery: ${slot}, pincode ${pin || '—'}, est. charge ${fee ? `₹${fee}` : 'custom quotation'}\nTotal (before delivery & add-ons): ₹${total}`;
     window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
   };
   const tilt = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -207,13 +209,32 @@ export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: stri
           {ADDONS.map((a) => a.id === 'card' ? (
             <button key={a.id} type="button" aria-expanded={cardOpen} className={`addon ${cardOpen ? 'selected' : ''}`}
               onClick={() => { setCardOpen(!cardOpen); setCardError(''); }}>
-              <span>{a.name}</span><strong>+ ₹{a.price}</strong><small>{cardOpen ? 'Write your message below ↓' : 'Add your handwritten message'}</small>
+              <span>{a.name}</span><small>{cardOpen ? 'Write your message below ↓' : 'Add your handwritten message'}</small>
+            </button>
+          ) : a.id === 'wrap' ? (
+            <button key={a.id} type="button" aria-expanded={wrapOpen} className={`addon ${wrapOpen ? 'selected' : ''}`}
+              onClick={() => setWrapOpen(!wrapOpen)}>
+              <span>{a.name}</span><small>{wrapOpen ? 'Choose a style below ↓' : 'Choose your wrapping style'}</small>
             </button>
           ) : (
-            <button key={a.id} className="addon" onClick={() => { addToCart({ id: `addon-${a.id}`, name: a.name, price: a.price }); setOpen(true); }}>
-              <span>{a.name}</span><strong>+ ₹{a.price}</strong><small>Add to cart</small>
+            <button key={a.id} className="addon" onClick={() => { addToCart({ id: `addon-${a.id}`, name: a.name, price: 0, meta: 'Price to be confirmed' }); setOpen(true); }}>
+              <span>{a.name}</span><small>Add to cart</small>
             </button>
           ))}
+          {wrapOpen && (
+            <div className="card-addon-panel">
+              <label>Wrapping style
+                <select value={wrapStyle} onChange={(e) => setWrapStyle(e.target.value)}>
+                  {WRAP_STYLES.map((st) => <option key={st}>{st}</option>)}
+                </select>
+              </label>
+              <p className="fine">Add-on price will be confirmed with you before payment.</p>
+              <button type="button" className="btn btn-gold w-full" onClick={() => {
+                addToCart({ id: 'addon-wrap', name: 'Custom luxury wrapping', price: 0, meta: wrapStyle });
+                setWrapOpen(false); setOpen(true);
+              }}>Add {wrapStyle} wrapping to cart</button>
+            </div>
+          )}
           {cardOpen && (
             <div className="card-addon-panel">
               <CardMessageField id="home-card-message" value={cardMessage} error={cardError}
@@ -221,9 +242,9 @@ export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: stri
               <button type="button" className="btn btn-gold w-full" onClick={() => {
                 const text = cardMessage.trim();
                 if (!text) { setCardError('Please write what you want on this card.'); document.getElementById('home-card-message')?.focus(); return; }
-                addToCart({ id: 'addon-card', name: 'Personalised message card', price: 49, cardMessage: text });
+                addToCart({ id: 'addon-card', name: 'Personalised message card', price: 0, meta: 'Price to be confirmed', cardMessage: text });
                 setCardMessage(''); setCardOpen(false); setOpen(true);
-              }}>Add handwritten card to cart · ₹49</button>
+              }}>Add handwritten card to cart</button>
             </div>
           )}
         </div>
@@ -253,7 +274,7 @@ export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: stri
               <>
                 {cart.map((i) => (
                   <div key={i.id} className="cart-line">
-                    <div style={{ flex: 1, minWidth: 0 }}><strong>{i.name}</strong>{i.meta && <small>{i.meta}</small>}<span>₹{i.price * i.qty}</span>
+                    <div style={{ flex: 1, minWidth: 0 }}><strong>{i.name}</strong>{i.meta && <small>{i.meta}</small>}<span>{i.id.startsWith('addon-') ? 'Price to be confirmed' : `₹${i.price * i.qty}`}</span>
                       {i.id.startsWith('addon-card') && (i.cardMessage?.trim()
                         ? <LetterPreview text={i.cardMessage} />
                         : <><label htmlFor={`cart-card-${i.id}`}>What do you want written on this card? *</label>
@@ -268,7 +289,7 @@ export default function LuxuryHome({ vendors, q }: { vendors: Vendor[]; q?: stri
                     </div>
                   </div>
                 ))}
-                <p className="cart-total">Subtotal ₹{total} <small>+ delivery {fee ? `₹${fee}` : '(custom quotation)'}</small></p>
+                <p className="cart-total">Subtotal ₹{total} <small>+ delivery {fee ? `₹${fee}` : '(custom quotation)'} · add-on price to be confirmed</small></p>
                 {checkoutError && <p className="card-error" role="alert">{checkoutError}</p>}
                 <button className="btn btn-gold w-full" onClick={checkout}>Checkout on WhatsApp</button>
                 <p className="fine">Secure checkout: order confirmed with the florist on WhatsApp, pay by UPI.</p>
