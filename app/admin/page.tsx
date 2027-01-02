@@ -66,6 +66,7 @@ export default async function Admin() {
             Total {inr(o.total)} · Commission {inr(o.commission_amount)} ·
             Seller {inr(o.seller_earning??(o.subtotal-o.commission_amount))} · Payout {o.payout_status??'pending'}</p>
           <p className="text-sm text-ink/70">{o.customer_name??''} {o.customer_phone??''} — {o.delivery_address}</p>
+          {(o.card_message||o.notes) && <p className="text-sm">✍️ {o.card_message?`Handwritten card: “${o.card_message}”`:`Note: ${o.notes}`}</p>}
           <AdminOrderActions id={o.id} status={o.status}/></article>)}
           {orders.length===0&&<p className="empty">No orders yet.</p>}</div></section>
       <section id="complaints" className="dash-card"><h2 className="dash-h2">Complaints & reviews</h2>

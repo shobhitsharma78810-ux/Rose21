@@ -39,7 +39,7 @@ export default function SellerOrders({ vendor, orders }: { vendor: Vendor; order
         <p className="mt-1 text-sm">{(o.order_items ?? []).map((i) => `${i.qty} × ${i.name}`).join(', ') || 'Order items'}</p>
         <p className="text-sm text-ink/70">Deliver to: {o.customer_name || 'Customer'} {o.customer_phone || ''} — {o.delivery_address}
           {o.delivery_slot ? ` · ${o.delivery_slot}` : ''} · {o.payment.toUpperCase()}</p>
-        {o.notes && <p className="text-sm">Note: {o.notes}</p>}
+        {(o.card_message || o.notes) && <p className="text-sm">✍️ {o.card_message ? `Handwritten card: “${o.card_message}”` : `Note: ${o.notes}`}</p>}
         <div className="order-steps">{ORDER_FLOW.map((s, i) =>
           <span key={s.value} className={i <= idx ? 'done' : ''}>{s.label}</span>)}</div>
         <p className="mt-2 text-sm">Total <strong>{inr(o.total)}</strong> · Commission −{inr(o.commission_amount)} ·

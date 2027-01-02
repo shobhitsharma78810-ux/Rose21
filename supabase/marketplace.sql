@@ -32,6 +32,7 @@ create policy "products admin" on products for all using (is_admin()) with check
 alter table orders add column if not exists customer_name text;
 alter table orders add column if not exists customer_phone text;
 alter table orders add column if not exists notes text;
+alter table orders add column if not exists card_message text;
 alter table orders add column if not exists delivery_slot text;
 alter table orders add column if not exists seller_earning numeric(10,2) not null default 0;
 alter table orders add column if not exists payout_status text not null default 'pending';
